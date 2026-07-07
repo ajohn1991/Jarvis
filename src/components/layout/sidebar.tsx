@@ -11,6 +11,8 @@ import {
   MessageSquare,
   Sparkles,
   LogOut,
+  Settings,
+  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +23,8 @@ const navItems = [
   { href: "/dashboard/quotes", label: "Quotes", icon: FileText },
   { href: "/dashboard/jobs", label: "Jobs", icon: Calendar },
   { href: "/dashboard/chat", label: "AI Assistant", icon: MessageSquare },
+  { href: "/dashboard/automations", label: "Automations", icon: Zap },
+  { href: "/dashboard/settings", label: "Integrations", icon: Settings },
 ];
 
 export function Sidebar() {

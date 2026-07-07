@@ -2,7 +2,7 @@
 
 Real-time AI co-pilot for managing leads, quotes, jobs, customers, and business intelligence.
 
-## Phase 1 MVP (Current)
+## Phase 1 MVP
 
 - **Dashboard** — KPIs, today's schedule, overdue follow-ups, revenue, conversion rate
 - **Lead management** — Manual entry, scoring, next-action recommendations
@@ -10,6 +10,16 @@ Real-time AI co-pilot for managing leads, quotes, jobs, customers, and business 
 - **Quote generator** — Rule-based pricing with manual approval workflow
 - **Job booking** — Scheduling with subcontractor conflict detection
 - **AI chat** — OpenAI assistant connected to live business data
+
+## Phase 2 (Current)
+
+- **Gmail integration** — OAuth connect, inbox polling, auto-create leads from emails
+- **Google Calendar** — Auto-sync jobs to calendar on booking
+- **Automation engine** — Follow-up sequences (new lead reply, quote follow-up, review request, reactivation)
+- **Subcontractor portal** — `/portal/jobs` — view assigned jobs, update status, track payouts
+- **Integrations UI** — `/dashboard/settings` — connect Google, poll inbox, sync calendar
+- **Automations UI** — `/dashboard/automations` — view rules, scheduled items, logs
+- **Vercel Cron** — Processes due automations every 2 hours
 
 ## Quick Start
 
@@ -24,6 +34,7 @@ npm install
 1. Create a project at [supabase.com](https://supabase.com)
 2. Go to **SQL Editor** and run:
    - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/migrations/002_phase2_integrations.sql`
    - `supabase/seed.sql` (optional demo data)
 3. Copy your project URL and keys from **Settings → API**
 

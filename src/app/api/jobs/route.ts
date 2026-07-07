@@ -112,10 +112,19 @@ export async function POST(request: Request) {
         customer_notes: input.customer_notes ?? null,
         internal_notes: input.internal_notes ?? null,
       })
-      .select()
+      .select("*, customer:customers(full_name)")
       .single();
 
     if (error) throw error;
+
+    // Sync to Google Calendar if connected
+    try {
+      const { createCalendarEventForJob } = await import("@/lib/integrations/calendar/sync");
+      await createCalendarEventForJob(orgId, data);
+    } catch {
+      // Non-blocking if Google not connected
+    }
+
     return NextResponse.json(data, { status: 201 });
   } catch (error) {
     return NextResponse.json(

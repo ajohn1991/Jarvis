@@ -107,6 +107,7 @@ export function CustomerRow({
 
 export function QuoteRow({
   quote,
+  action,
 }: {
   quote: {
     id: string;
@@ -117,6 +118,7 @@ export function QuoteRow({
     valid_until: string | null;
     created_at: string;
   };
+  action?: React.ReactNode;
 }) {
   return (
     <tr className="hover:bg-slate-900/40 transition-colors">
@@ -132,6 +134,7 @@ export function QuoteRow({
         {quote.valid_until ? formatDate(quote.valid_until) : "—"}
       </td>
       <td className="px-4 py-3 text-slate-400">{formatDate(quote.created_at)}</td>
+      {action !== undefined && <td className="px-4 py-3">{action}</td>}
     </tr>
   );
 }

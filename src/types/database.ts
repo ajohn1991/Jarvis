@@ -197,6 +197,8 @@ export interface Job {
   updated_at: string;
   customer?: Customer;
   subcontractor?: Subcontractor;
+  calendar_event_id?: string | null;
+  calendar_synced_at?: string | null;
 }
 
 export interface Subcontractor {
@@ -212,6 +214,7 @@ export interface Subcontractor {
   jobs_completed: number;
   jobs_missed: number;
   notes: string | null;
+  profile_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -235,4 +238,78 @@ export interface BusinessContext {
   overdueLeads: Lead[];
   pendingQuotes: Quote[];
   topSubcontractors: Subcontractor[];
+}
+
+export interface IntegrationConnection {
+  id: string;
+  organisation_id: string;
+  provider: string;
+  account_email: string | null;
+  access_token: string;
+  refresh_token: string | null;
+  token_expires_at: string | null;
+  scopes: string[];
+  metadata: Record<string, unknown>;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AutomationRule {
+  id: string;
+  organisation_id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  trigger_event: string;
+  delay_hours: number;
+  channel: string;
+  subject_template: string | null;
+  body_template: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScheduledAutomation {
+  id: string;
+  organisation_id: string;
+  rule_id: string;
+  entity_type: string;
+  entity_id: string;
+  scheduled_for: string;
+  status: string;
+  payload: Record<string, unknown>;
+  processed_at: string | null;
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface AutomationLog {
+  id: string;
+  organisation_id: string;
+  automation_key: string;
+  trigger_entity: string | null;
+  trigger_id: string | null;
+  status: string;
+  payload: Record<string, unknown>;
+  error_message: string | null;
+  created_at: string;
+}
+
+export interface Message {
+  id: string;
+  organisation_id: string;
+  customer_id: string | null;
+  lead_id: string | null;
+  channel: string;
+  direction: string;
+  subject: string | null;
+  body: string;
+  status: string;
+  external_id: string | null;
+  thread_id: string | null;
+  sent_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
 }

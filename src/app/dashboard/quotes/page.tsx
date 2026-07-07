@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/sidebar";
 import { Button } from "@/components/ui/button";
 import { DataTable, QuoteRow } from "@/components/ui/data-table";
+import { SendQuoteButton } from "@/components/quotes/send-quote-button";
 import { getQuotes } from "@/lib/data";
 
 export default async function QuotesPage() {
@@ -32,10 +33,14 @@ export default async function QuotesPage() {
         </p>
       ) : (
         <DataTable
-          headers={["Quote #", "Service", "Status", "Total", "Valid Until", "Created"]}
+          headers={["Quote #", "Service", "Status", "Total", "Valid Until", "Created", "Actions"]}
         >
           {quotes.map((q) => (
-            <QuoteRow key={q.id} quote={q} />
+            <QuoteRow key={q.id} quote={q} action={
+              ["draft", "pending_approval"].includes(q.status) ? (
+                <SendQuoteButton quoteId={q.id} />
+              ) : null
+            } />
           ))}
         </DataTable>
       )}

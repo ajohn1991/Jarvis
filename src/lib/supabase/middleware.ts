@@ -2,7 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
-  // Allow access without auth when Supabase is not configured (local setup)
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
     return NextResponse.next({ request });
   }
@@ -34,11 +33,11 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthRoute =
-    request.nextUrl.pathname.startsWith("/login") ||
-    request.nextUrl.pathname.startsWith("/auth");
-  const isApiRoute = request.nextUrl.pathname.startsWith("/api");
-  const isPublicRoute = isAuthRoute || request.nextUrl.pathname === "/";
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = pathname.startsWith("/login") || pathname.startsWith("/auth");
+  const isApiRoute = pathname.startsWith("/api");
+  const isPortalRoute = pathname.startsWith("/portal");
+  const isPublicRoute = isAuthRoute || pathname === "/";
 
   if (!user && !isPublicRoute && !isApiRoute) {
     const url = request.nextUrl.clone();
@@ -46,10 +45,33 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && request.nextUrl.pathname === "/login") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
+  // Role-based routing
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    const role = profile?.role;
+
+    if (pathname === "/login") {
+      const url = request.nextUrl.clone();
+      url.pathname = role === "subcontractor" ? "/portal/jobs" : "/dashboard";
+      return NextResponse.redirect(url);
+    }
+
+    if (role === "subcontractor" && pathname.startsWith("/dashboard")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/portal/jobs";
+      return NextResponse.redirect(url);
+    }
+
+    if (role !== "subcontractor" && isPortalRoute) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      return NextResponse.redirect(url);
+    }
   }
 
   return supabaseResponse;

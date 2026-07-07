@@ -95,6 +95,15 @@ export async function POST(request: Request) {
       .single();
 
     if (error) throw error;
+
+    // Schedule new lead auto-reply automation
+    try {
+      const { scheduleAutomation } = await import("@/lib/automation/scheduler");
+      await scheduleAutomation(orgId, "lead_created", "lead", data.id);
+    } catch {
+      // Non-blocking if automation tables not migrated yet
+    }
+
     return NextResponse.json(data, { status: 201 });
   } catch (error) {
     return NextResponse.json(
