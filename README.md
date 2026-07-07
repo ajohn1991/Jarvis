@@ -52,7 +52,18 @@ Fill in:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API (keep secret!) |
 | `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com/api-keys) |
+| `GOOGLE_CLIENT_ID` | Google Cloud Console (Phase 2) |
+| `GOOGLE_CLIENT_SECRET` | Google Cloud Console (Phase 2) |
+| `CRON_SECRET` | Random string for Vercel cron auth |
 | `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` for local dev |
+
+### Google OAuth setup (Phase 2)
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create a project → Enable **Gmail API** and **Google Calendar API**
+3. Create OAuth 2.0 credentials (Web application)
+4. Add redirect URI: `http://localhost:3000/api/integrations/google/callback`
+5. Copy Client ID and Secret to `.env.local`
 
 ### 4. Run the app
 
@@ -95,6 +106,25 @@ Open [http://localhost:3000](http://localhost:3000)
 - Go to **AI Assistant**
 - Ask: "What jobs are booked today?" or "What should I focus on today?"
 - Jarvis responds using live database context
+
+### Gmail (Phase 2)
+- Go to **Integrations** (`/dashboard/settings`)
+- Connect Google → Poll Inbox
+- Unread emails become leads with auto-classification
+
+### Calendar (Phase 2)
+- Book a job → auto-syncs to Google Calendar
+- Or use Settings → Sync Jobs for batch sync
+
+### Automations (Phase 2)
+- Create a lead → check **Automations** for scheduled auto-reply
+- Send a quote → 2-day follow-up auto-scheduled
+- Manually run: `curl -X POST http://localhost:3000/api/cron/follow-ups`
+
+### Subcontractor Portal (Phase 2)
+- Link `subcontractors.profile_id` to auth user (see below)
+- Set `profiles.role = 'subcontractor'`
+- Sign in → redirected to `/portal/jobs`
 
 ## Project Structure
 
