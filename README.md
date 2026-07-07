@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jarvis — AI Business Assistant for Shine Bright Window Cleaning
 
-## Getting Started
+Real-time AI co-pilot for managing leads, quotes, jobs, customers, and business intelligence.
 
-First, run the development server:
+## Phase 1 MVP (Current)
+
+- **Dashboard** — KPIs, today's schedule, overdue follow-ups, revenue, conversion rate
+- **Lead management** — Manual entry, scoring, next-action recommendations
+- **Customer database** — CRM with lifetime value tracking
+- **Quote generator** — Rule-based pricing with manual approval workflow
+- **Job booking** — Scheduling with subcontractor conflict detection
+- **AI chat** — OpenAI assistant connected to live business data
+
+## Quick Start
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up Supabase
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Go to **SQL Editor** and run:
+   - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/seed.sql` (optional demo data)
+3. Copy your project URL and keys from **Settings → API**
+
+### 3. Configure environment
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in:
+
+| Variable | Where to get it |
+|----------|-----------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API (keep secret!) |
+| `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com/api-keys) |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` for local dev |
+
+### 4. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Create your account
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Go to `/login` and sign up with email/password
+2. First user is auto-assigned to the Shine Bright organisation as admin
+3. If you skipped seed data, the org is created by the migration trigger on signup
 
-## Learn More
+## Testing Each Feature
 
-To learn more about Next.js, take a look at the following resources:
+### Dashboard
+- Visit `/dashboard` after running seed data
+- Verify KPI cards show leads, jobs, revenue, conversion rate
+- Check today's schedule and overdue follow-ups widgets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Leads
+- Go to **Leads → New Lead**
+- Fill in a test lead (try urgency "urgent" to see high score)
+- Confirm lead appears in list with auto-generated score and next action
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Quotes
+- Go to **Quotes → New Quote**
+- Select service, property type, frequency
+- Click **Preview Price** to see rule-based calculation
+- Save as draft — appears in quotes list with status "draft"
 
-## Deploy on Vercel
+### Jobs
+- Go to **Jobs → Book Job**
+- Select a customer, set date/time, assign subcontractor
+- Try booking same subcontractor at overlapping time — should get conflict error
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### AI Chat
+- Go to **AI Assistant**
+- Ask: "What jobs are booked today?" or "What should I focus on today?"
+- Jarvis responds using live database context
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+docs/ARCHITECTURE.md     — System design & data flows
+docs/DATABASE.md         — Schema reference
+supabase/migrations/     — PostgreSQL schema
+supabase/seed.sql        — Demo data
+src/app/dashboard/       — Protected UI pages
+src/app/api/             — REST endpoints
+src/components/          — UI components
+src/lib/ai/              — AI context + OpenAI
+src/lib/quotes/          — Pricing engine
+src/types/               — TypeScript types
+```
+
+## Deploy to Vercel
+
+1. Push to GitHub
+2. Import in Vercel
+3. Add all environment variables from `.env.example`
+4. In Supabase Auth settings, add your Vercel URL to redirect URLs:
+   - `https://your-app.vercel.app/auth/callback`
+
+## Phase 2 Roadmap
+
+- Gmail integration (inbound leads from email)
+- Google Calendar sync
+- Automated follow-up sequences
+- Subcontractor portal
+
+## Phase 3 Roadmap
+
+- WhatsApp/SMS via Twilio
+- Stripe payments & subscriptions
+- Review automation
+- Advanced analytics & daily AI briefing
+
+## Security Notes
+
+- Never commit `.env.local` or API keys to git
+- `SUPABASE_SERVICE_ROLE_KEY` bypasses RLS — server-side only
+- Rotate any API key that has been exposed in chat or logs
