@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/input";
 import { formatDateTime, formatTime, statusColor } from "@/lib/utils";
+import { PhotoUpload } from "@/components/portal/photo-upload";
 import type { Job } from "@/types/database";
 
 const STATUS_ACTIONS = [
@@ -107,6 +108,8 @@ export function PortalJobCard({ job }: { job: Job }) {
             ))}
           </div>
         )}
+
+        <PhotoUpload jobId={job.id} />
       </CardContent>
     </Card>
   );

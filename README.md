@@ -21,6 +21,15 @@ Real-time AI co-pilot for managing leads, quotes, jobs, customers, and business 
 - **Automations UI** — `/dashboard/automations` — view rules, scheduled items, logs
 - **Vercel Cron** — Processes due automations every 2 hours
 
+## Phase 3 (Current)
+
+- **Twilio SMS/WhatsApp** — inbound messages create leads; automations send via SMS
+- **Stripe payments** — pay quotes via Checkout; subscription billing for residential plans
+- **Review automation** — Google review links in email + SMS after job completion
+- **Advanced analytics** — revenue trends, profit breakdown, lead sources, service performance
+- **Daily AI briefing** — auto-generated at 7am with priority actions and target tracking
+- **Subcontractor photos** — before/after photo upload from portal (Supabase Storage)
+
 ## Quick Start
 
 ### 1. Install dependencies
@@ -35,6 +44,7 @@ npm install
 2. Go to **SQL Editor** and run:
    - `supabase/migrations/001_initial_schema.sql`
    - `supabase/migrations/002_phase2_integrations.sql`
+   - `supabase/migrations/003_phase3_payments_messaging.sql`
    - `supabase/seed.sql` (optional demo data)
 3. Copy your project URL and keys from **Settings → API**
 

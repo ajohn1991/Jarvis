@@ -1,15 +1,19 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/integrations/gmail/client";
+import { sendSMS, sendWhatsApp } from "@/lib/integrations/twilio/client";
 import { logAutomation } from "@/lib/automation/logger";
+import { createReviewRequest, getReviewUrl } from "@/lib/reviews/manager";
 import { serviceLabel } from "@/lib/utils";
 
 interface TemplateContext {
   full_name?: string;
   email?: string;
+  phone?: string;
   service_type?: string;
   quote_number?: string;
   total?: string;
   job_number?: string;
+  review_url?: string;
   [key: string]: string | undefined;
 }
 
@@ -21,9 +25,11 @@ function renderTemplate(template: string, context: TemplateContext): string {
 
 async function buildContext(
   entityType: string,
-  entityId: string
-): Promise<TemplateContext & { email: string }> {
+  entityId: string,
+  organisationId: string
+): Promise<TemplateContext> {
   const supabase = await createServiceClient();
+  const reviewUrl = await getReviewUrl(organisationId);
 
   if (entityType === "lead") {
     const { data } = await supabase.from("leads").select("*").eq("id", entityId).single();
@@ -31,7 +37,9 @@ async function buildContext(
     return {
       full_name: data.full_name,
       email: data.email ?? "",
+      phone: data.phone ?? "",
       service_type: serviceLabel(data.service_type),
+      review_url: reviewUrl,
     };
   }
 
@@ -43,13 +51,16 @@ async function buildContext(
       .single();
     if (!data) throw new Error("Quote not found");
     const recipient = data.customer?.email ?? data.lead?.email ?? "";
+    const phone = data.customer?.phone ?? data.lead?.phone ?? "";
     const name = data.customer?.full_name ?? data.lead?.full_name ?? "there";
     return {
       full_name: name,
       email: recipient,
+      phone,
       service_type: serviceLabel(data.service_type),
       quote_number: data.quote_number,
       total: data.total.toFixed(2),
+      review_url: reviewUrl,
     };
   }
 
@@ -60,11 +71,19 @@ async function buildContext(
       .eq("id", entityId)
       .single();
     if (!data) throw new Error("Job not found");
+
+    // Create review request record
+    if (data.customer_id) {
+      await createReviewRequest(organisationId, entityId, data.customer_id);
+    }
+
     return {
       full_name: data.customer?.full_name ?? "there",
       email: data.customer?.email ?? "",
+      phone: data.customer?.phone ?? "",
       service_type: serviceLabel(data.service_type),
       job_number: data.job_number,
+      review_url: reviewUrl,
     };
   }
 
@@ -74,10 +93,34 @@ async function buildContext(
     return {
       full_name: data.full_name,
       email: data.email ?? "",
+      phone: data.phone ?? "",
+      review_url: reviewUrl,
     };
   }
 
   throw new Error(`Unknown entity type: ${entityType}`);
+}
+
+async function sendMessage(
+  organisationId: string,
+  channel: string,
+  context: TemplateContext,
+  subject: string,
+  body: string
+): Promise<boolean> {
+  if (channel === "sms" && context.phone) {
+    await sendSMS(context.phone, body);
+    return true;
+  }
+  if (channel === "whatsapp" && context.phone) {
+    await sendWhatsApp(context.phone, body);
+    return true;
+  }
+  if (channel === "email" && context.email) {
+    await sendEmail(organisationId, context.email, subject, body);
+    return true;
+  }
+  return false;
 }
 
 export async function processDueAutomations(organisationId?: string) {
@@ -122,11 +165,11 @@ export async function processDueAutomations(organisationId?: string) {
       .eq("id", item.id);
 
     try {
-      const context = await buildContext(item.entity_type, item.entity_id);
-
-      if (!context.email) {
-        throw new Error("No recipient email");
-      }
+      const context = await buildContext(
+        item.entity_type,
+        item.entity_id,
+        item.organisation_id
+      );
 
       const subject = renderTemplate(
         rule.subject_template ?? "Message from Shine Bright",
@@ -134,36 +177,35 @@ export async function processDueAutomations(organisationId?: string) {
       );
       const body = renderTemplate(rule.body_template, context);
 
-      // Try Gmail send; fall back to draft message
+      const hasRecipient =
+        (rule.channel === "email" && context.email) ||
+        ((rule.channel === "sms" || rule.channel === "whatsapp") && context.phone);
+
+      if (!hasRecipient) {
+        throw new Error(`No recipient for channel: ${rule.channel}`);
+      }
+
       let sent = false;
       try {
-        await sendEmail(item.organisation_id, context.email, subject, body);
-        sent = true;
+        sent = await sendMessage(item.organisation_id, rule.channel, context, subject, body);
       } catch {
-        await supabase.from("messages").insert({
-          organisation_id: item.organisation_id,
-          channel: rule.channel,
-          direction: "outbound",
-          subject,
-          body,
-          status: "draft",
-          metadata: {
-            automation_key: rule.key,
-            entity_type: item.entity_type,
-            entity_id: item.entity_id,
-          },
-        });
+        // Fall back to draft message
       }
 
       await supabase.from("messages").insert({
         organisation_id: item.organisation_id,
         channel: rule.channel,
         direction: "outbound",
-        subject,
+        subject: rule.channel === "email" ? subject : null,
         body,
         status: sent ? "sent" : "draft",
         sent_at: sent ? new Date().toISOString() : null,
-        metadata: { automation_key: rule.key },
+        metadata: {
+          automation_key: rule.key,
+          entity_type: item.entity_type,
+          entity_id: item.entity_id,
+          to: context.email || context.phone,
+        },
       });
 
       await supabase
@@ -175,15 +217,19 @@ export async function processDueAutomations(organisationId?: string) {
         triggerEntity: item.entity_type,
         triggerId: item.entity_id,
         status: sent ? "success" : "draft_saved",
-        payload: { to: context.email, subject },
+        payload: { channel: rule.channel, to: context.email || context.phone },
       });
 
-      results.push({ id: item.id, status: "completed", sent });
+      results.push({ id: item.id, status: "completed", sent, channel: rule.channel });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Processing failed";
       await supabase
         .from("scheduled_automations")
-        .update({ status: "failed", error_message: message, processed_at: new Date().toISOString() })
+        .update({
+          status: "failed",
+          error_message: message,
+          processed_at: new Date().toISOString(),
+        })
         .eq("id", item.id);
 
       await logAutomation(item.organisation_id, rule.key, {

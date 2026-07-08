@@ -313,3 +313,54 @@ export interface Message {
   metadata: Record<string, unknown>;
   created_at: string;
 }
+
+export interface AnalyticsData {
+  revenue: {
+    thisMonth: number;
+    lastMonth: number;
+    thisWeek: number;
+    monthlyTarget: number;
+    trend: Array<{ month: string; revenue: number; profit: number }>;
+  };
+  leads: {
+    total: number;
+    bySource: Array<{ source: string; count: number }>;
+    conversionRate: number;
+    byStatus: Array<{ status: string; count: number }>;
+  };
+  services: Array<{ service: string; revenue: number; jobs: number }>;
+  subcontractors: Array<{
+    name: string;
+    jobsCompleted: number;
+    jobsMissed: number;
+    rating: number;
+    payout: number;
+  }>;
+  subscriptions: { active: number; mrr: number };
+  reviews: { sent: number; completed: number; avgRating: number };
+  profit: {
+    revenue: number;
+    subcontractorCosts: number;
+    adSpend: number;
+    netProfit: number;
+    margin: number;
+  };
+}
+
+export interface Payment {
+  id: string;
+  organisation_id: string;
+  quote_id: string | null;
+  amount: number;
+  status: string;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface DailyBriefing {
+  id: string;
+  briefing_date: string;
+  content: string;
+  metrics_snapshot: Record<string, unknown>;
+  created_at: string;
+}
