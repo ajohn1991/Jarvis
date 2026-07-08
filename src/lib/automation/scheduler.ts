@@ -4,8 +4,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 // Maps trigger events to automation rule keys
 const TRIGGER_RULE_MAP: Record<string, string[]> = {
   lead_created: ["new_lead_reply"],
-  quote_sent: ["quote_follow_up_2d"],
-  job_completed: ["job_review_request"],
+  quote_sent: ["quote_follow_up_2d", "quote_follow_up_sms"],
+  job_completed: ["job_review_request", "job_review_sms"],
   customer_inactive: ["lead_inactive_90d"],
 };
 

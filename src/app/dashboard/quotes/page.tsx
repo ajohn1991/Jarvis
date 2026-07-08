@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/sidebar";
 import { Button } from "@/components/ui/button";
 import { DataTable, QuoteRow } from "@/components/ui/data-table";
 import { SendQuoteButton } from "@/components/quotes/send-quote-button";
+import { PayQuoteButton } from "@/components/quotes/pay-quote-button";
 import { getQuotes } from "@/lib/data";
 
 export default async function QuotesPage() {
@@ -37,9 +38,14 @@ export default async function QuotesPage() {
         >
           {quotes.map((q) => (
             <QuoteRow key={q.id} quote={q} action={
-              ["draft", "pending_approval"].includes(q.status) ? (
-                <SendQuoteButton quoteId={q.id} />
-              ) : null
+              <div className="flex gap-2">
+                {["draft", "pending_approval"].includes(q.status) && (
+                  <SendQuoteButton quoteId={q.id} />
+                )}
+                {["sent", "pending_approval"].includes(q.status) && (
+                  <PayQuoteButton quoteId={q.id} amount={q.total} />
+                )}
+              </div>
             } />
           ))}
         </DataTable>
