@@ -65,6 +65,11 @@ Fill in:
 | `GOOGLE_CLIENT_ID` | Google Cloud Console (Phase 2) |
 | `GOOGLE_CLIENT_SECRET` | Google Cloud Console (Phase 2) |
 | `CRON_SECRET` | Random string for Vercel cron auth |
+| `TWILIO_ACCOUNT_SID` | Twilio Console (Phase 3) |
+| `TWILIO_AUTH_TOKEN` | Twilio Console (Phase 3) |
+| `TWILIO_PHONE_NUMBER` | Twilio phone number e.g. `+447700900000` |
+| `STRIPE_SECRET_KEY` | Stripe Dashboard (Phase 3) |
+| `STRIPE_WEBHOOK_SECRET` | Stripe Webhook endpoint secret |
 | `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` for local dev |
 
 ### Google OAuth setup (Phase 2)
@@ -136,6 +141,22 @@ Open [http://localhost:3000](http://localhost:3000)
 - Set `profiles.role = 'subcontractor'`
 - Sign in → redirected to `/portal/jobs`
 
+### Analytics (Phase 3)
+- Visit `/dashboard/analytics` for revenue trends, profit, lead sources
+- Check service performance and subcontractor metrics
+
+### Daily Briefing (Phase 3)
+- Visit `/dashboard/briefing` → Generate Today's Briefing
+- Auto-runs daily at 7am via Vercel Cron
+
+### Stripe Payments (Phase 3)
+- Quotes list → **Pay** button opens Stripe Checkout
+- Webhook: `POST /api/webhooks/stripe` (configure in Stripe Dashboard)
+
+### Twilio SMS (Phase 3)
+- Configure webhook: `POST /api/webhooks/twilio`
+- Inbound SMS/WhatsApp auto-creates leads
+
 ## Project Structure
 
 ```
@@ -159,19 +180,30 @@ src/types/               — TypeScript types
 4. In Supabase Auth settings, add your Vercel URL to redirect URLs:
    - `https://your-app.vercel.app/auth/callback`
 
-## Phase 2 Roadmap
+## Phase 3 Setup Notes
 
-- Gmail integration (inbound leads from email)
-- Google Calendar sync
-- Automated follow-up sequences
-- Subcontractor portal
+### Supabase Storage for job photos
 
-## Phase 3 Roadmap
+1. Supabase Dashboard → Storage → Create bucket `job-photos` (public)
+2. Add policy: authenticated users can upload, public can read
 
-- WhatsApp/SMS via Twilio
-- Stripe payments & subscriptions
-- Review automation
-- Advanced analytics & daily AI briefing
+### Stripe webhook
+
+1. Stripe Dashboard → Webhooks → Add endpoint: `https://your-app.vercel.app/api/webhooks/stripe`
+2. Event: `checkout.session.completed`
+3. Copy signing secret to `STRIPE_WEBHOOK_SECRET`
+
+### Twilio webhook
+
+1. Twilio Console → Phone Number → Messaging webhook: `https://your-app.vercel.app/api/webhooks/twilio`
+
+## Completed — All Phases
+
+Phases 1–3 are implemented. Future enhancements could include:
+- WhatsApp Business API (beyond Twilio sandbox)
+- Xero/QuickBooks accounting sync
+- Mobile native app
+- Multi-tenant SaaS onboarding for other cleaning businesses
 
 ## Security Notes
 
